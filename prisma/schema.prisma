@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  logoPath  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  events    Event[]
+  templates CertificateTemplate[]
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  passwordHash String
+  firstName    String
+  lastName     String?
+  isActive     Boolean @default(true)
+
+  roleId         String
+  organizationId String
+
+  role         Role         @relation(fields: [roleId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  activityLogs ActivityLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CertificateTemplate {
+  id             String  @id @default(cuid())
+  name           String
+  description    String?
+  designJson     String  @default("{}")
+  pageSize       String  @default("A4")
+  orientation    String  @default("LANDSCAPE")
+  organizationId String
+
+  organization Organization  @relation(fields: [organizationId], references: [id])
+  events       Event[]
+  certificates Certificate[]
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  generationJobs GenerationJob[]
+}
+
+model Event {
+  id             String    @id @default(cuid())
+  name           String
+  description    String?
+  startDate      DateTime?
+  endDate        DateTime?
+  status         String    @default("DRAFT")
+  organizationId String
+  templateId     String?
+
+  organization Organization         @relation(fields: [organizationId], references: [id])
+  template     CertificateTemplate? @relation(fields: [templateId], references: [id])
+
+  participants   Participant[]
+  importBatches  ImportBatch[]
+  generationJobs GenerationJob[]
+  certificates   Certificate[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Participant {
+  id            String  @id @default(cuid())
+  firstName     String
+  lastName      String?
+  email         String?
+  customData    String  @default("{}")
+  eventId       String
+  importBatchId String?
+
+  event       Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id])
+
+  certificates Certificate[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId])
+  @@index([email])
+}
+
+model ImportBatch {
+  id          String @id @default(cuid())
+  fileName    String
+  status      String @default("PENDING")
+  totalRows   Int    @default(0)
+  validRows   Int    @default(0)
+  invalidRows Int    @default(0)
+  eventId     String
+
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  participants Participant[]
+
+  createdAt DateTime @default(now())
+}
+
+model GenerationJob {
+  id             String    @id @default(cuid())
+  status         String    @default("PENDING")
+  totalCount     Int       @default(0)
+  completedCount Int       @default(0)
+  failedCount    Int       @default(0)
+  eventId        String
+  templateId     String
+  startedAt      DateTime?
+  completedAt    DateTime?
+
+  event        Event               @relation(fields: [eventId], references: [id])
+  template     CertificateTemplate @relation(fields: [templateId], references: [id])
+  certificates Certificate[]
+
+  createdAt DateTime @default(now())
+}
+
+model Certificate {
+  id            String    @id @default(cuid())
+  certificateId String    @unique
+  status        String    @default("VALID")
+  issuedAt      DateTime  @default(now())
+  revokedAt     DateTime?
+  filePath      String?
+
+  participantId   String
+  eventId         String
+  templateId      String
+  generationJobId String?
+
+  participant   Participant         @relation(fields: [participantId], references: [id])
+  event         Event               @relation(fields: [eventId], references: [id])
+  template      CertificateTemplate @relation(fields: [templateId], references: [id])
+  generationJob GenerationJob?      @relation(fields: [generationJobId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([participantId])
+  @@index([eventId])
+  @@index([status])
+}
+
+model ActivityLog {
+  id         String  @id @default(cuid())
+  action     String
+  entityType String?
+  entityId   String?
+  details    String?
+  userId     String?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SystemConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
