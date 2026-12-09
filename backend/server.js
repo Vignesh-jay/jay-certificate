@@ -4,6 +4,8 @@ const path = require("path");
 
 const dashboardRoutes = require("./routes/dashboard.routes");
 
+const setupRoutes = require("./routes/setup.routes");
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -35,6 +37,8 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 
 // API routes
 app.use("/api/health", healthRoutes);
+
+app.use("/api/setup", setupRoutes);
 
 app.use("/api/dashboard", dashboardRoutes);
 

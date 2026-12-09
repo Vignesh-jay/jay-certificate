@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Initial Setup | JAY Certificates</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="css/app.css" />
+
+    <style>
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 30px 15px;
+        background: var(--background);
+      }
+
+      .setup-wrapper {
+        width: 100%;
+        max-width: 520px;
+      }
+
+      .setup-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .setup-brand .brand-icon {
+        color: white;
+      }
+
+      .setup-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 32px;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.06);
+      }
+
+      .setup-card h2 {
+        font-size: 23px;
+        font-weight: 750;
+        color: var(--text);
+      }
+
+      .setup-description {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 25px;
+      }
+
+      .setup-section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        margin: 24px 0 15px;
+      }
+
+      .form-label {
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .form-control {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+        font-size: 13px;
+        padding: 11px 12px;
+      }
+
+      .form-control:focus {
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .form-control::placeholder {
+        color: var(--muted);
+      }
+
+      .password-group {
+        position: relative;
+      }
+
+      .password-group .form-control {
+        padding-right: 45px;
+      }
+
+      .password-toggle {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+      }
+
+      .setup-submit {
+        width: 100%;
+        padding: 12px;
+        font-size: 13px;
+        font-weight: 650;
+        margin-top: 12px;
+      }
+
+      .setup-footer {
+        text-align: center;
+        margin-top: 22px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .setup-message {
+        display: none;
+        font-size: 12px;
+      }
+
+      .setup-message.visible {
+        display: block;
+      }
+
+      [data-theme="dark"] .setup-card {
+        box-shadow: none;
+      }
+
+      @media (max-width: 576px) {
+        .setup-card {
+          padding: 23px 18px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="setup-wrapper">
+      <div class="setup-brand">
+        <div class="brand-icon">J</div>
+        <div>
+          <h5 class="mb-0 fw-bold">JAY Certificates</h5>
+          <small class="text-secondary">Certificate Management</small>
+        </div>
+      </div>
+
+      <section class="setup-card">
+        <div class="mb-3">
+          <span class="badge text-bg-primary mb-3">
+            <i class="bi bi-shield-check me-1"></i>
+            Initial Installation
+          </span>
+
+          <h2>Set up your organisation</h2>
+
+          <p class="setup-description">
+            Configure your organisation and create your first Super
+            Administrator account.
+          </p>
+        </div>
+
+        <div
+          id="setupMessage"
+          class="alert setup-message"
+          role="alert"
+          aria-live="polite"
+        ></div>
+
+        <form id="setupForm">
+          <h6 class="setup-section-title">Organisation details</h6>
+
+          <div class="mb-3">
+            <label for="organizationName" class="form-label">
+              Organisation name
+            </label>
+
+            <input
+              type="text"
+              class="form-control"
+              id="organizationName"
+              name="organizationName"
+              placeholder="Enter organisation name"
+              minlength="2"
+              maxlength="120"
+              required
+            />
+          </div>
+
+          <h6 class="setup-section-title">Administrator account</h6>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="adminFirstName" class="form-label">
+                First name
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                id="adminFirstName"
+                name="adminFirstName"
+                required
+                maxlength="80"
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="adminLastName" class="form-label"> Last name </label>
+
+              <input
+                type="text"
+                class="form-control"
+                id="adminLastName"
+                name="adminLastName"
+                maxlength="80"
+              />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="adminEmail" class="form-label"> Email address </label>
+
+            <input
+              type="email"
+              class="form-control"
+              id="adminEmail"
+              name="adminEmail"
+              placeholder="admin@example.org"
+              maxlength="254"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="adminPassword" class="form-label"> Password </label>
+
+            <div class="password-group">
+              <input
+                type="password"
+                class="form-control"
+                id="adminPassword"
+                name="adminPassword"
+                minlength="12"
+                maxlength="128"
+                autocomplete="new-password"
+                placeholder="Minimum 12 characters"
+                required
+              />
+
+              <button
+                class="password-toggle"
+                type="button"
+                data-password-target="adminPassword"
+                aria-label="Show password"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label">
+              Confirm password
+            </label>
+
+            <div class="password-group">
+              <input
+                type="password"
+                class="form-control"
+                id="confirmPassword"
+                name="confirmPassword"
+                minlength="12"
+                maxlength="128"
+                autocomplete="new-password"
+                placeholder="Re-enter password"
+                required
+              />
+
+              <button
+                class="password-toggle"
+                type="button"
+                data-password-target="confirmPassword"
+                aria-label="Show password"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="alert alert-light border small">
+            <i class="bi bi-info-circle me-1"></i>
+            Your password must contain at least 12 characters.
+          </div>
+
+          <button
+            type="submit"
+            id="setupSubmit"
+            class="btn btn-primary setup-submit"
+          >
+            <i class="bi bi-rocket-takeoff me-2"></i>
+            Initialize Installation
+          </button>
+        </form>
+      </section>
+
+      <footer class="setup-footer">
+        JAY Certificates · Version 1.0.0
+        <br />
+        Powered by Mr. JAY
+      </footer>
+    </main>
+
+    <script src="js/setup.js"></script>
+  </body>
+</html>
